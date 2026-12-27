@@ -7,3 +7,5 @@ How to run script:
 1. Install Python
 2. When installed, open cmd and run "pip install pillow"
 3. Then run the "femme.py" file
+(the music heard from the video was just youtube in the background)
+Music used in my video: https://www.youtube.com/watch?v=6rv-M4EzEXk
