@@ -1,11 +1,3 @@
-"""
-Slides slide.gif across the bottom of the screen, right to left, in a loop.
-
-Install:  pip install pillow
-Run:      python slide.py        (slide.gif must be in the same folder)
-Quit:     right-click the picture, or Ctrl+C in the terminal
-"""
-
 import ctypes
 import sys
 import time
@@ -15,29 +7,25 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageSequence, ImageTk
 
-# ---------------- settings ----------------
 GIF_PATH = Path(__file__).with_name("slide.gif")
-START_X = 2000          # where it starts, e.g. 1500 (None = far right)
-END_X = -500            # where it stops and loops, e.g. 200 (None = far left)
-SPEED = 50              # pixels per second (lower = slower)
-BOTTOM_MARGIN = -120      # extra space above the taskbar, in pixels
-WHITE_THRESHOLD = 240   # 255 = pure white only, lower = removes off-white too
-SCALE = 0.8             # 0.5 = half size, 2.0 = double size
-# ------------------------------------------
+START_X = 2000
+END_X = -500
+SPEED = 50
+BOTTOM_MARGIN = -120
+WHITE_THRESHOLD = 240
+SCALE = 0.8
 
-KEY_RGB = (255, 0, 254)  # this colour becomes invisible
+KEY_RGB = (255, 0, 254)
 KEY_HEX = "#ff00fe"
 
 
 def get_work_area():
-    """Screen area without the taskbar: (left, top, right, bottom)."""
     rect = wintypes.RECT()
     ctypes.windll.user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(rect), 0)
     return rect.left, rect.top, rect.right, rect.bottom
 
 
 def key_out_white(frame):
-    """Replace white and transparent pixels with the key colour."""
     rgba = frame.convert("RGBA")
     if SCALE != 1.0:
         size = (max(1, round(rgba.width * SCALE)), max(1, round(rgba.height * SCALE)))
@@ -68,16 +56,15 @@ def main():
     if not GIF_PATH.exists():
         sys.exit(f"Picture not found: {GIF_PATH}")
 
-    # Correct positions when Windows display scaling is above 100%
     try:
         ctypes.windll.shcore.SetProcessDpiAwareness(1)
     except (AttributeError, OSError):
         ctypes.windll.user32.SetProcessDPIAware()
 
     root = tk.Tk()
-    root.overrideredirect(True)                      # no border or title bar
-    root.attributes("-topmost", True)                # stay above other windows
-    root.attributes("-transparentcolor", KEY_HEX)    # chroma key
+    root.overrideredirect(True)
+    root.attributes("-topmost", True)
+    root.attributes("-transparentcolor", KEY_HEX)
     root.config(bg=KEY_HEX)
 
     frames, delays = load_frames()
@@ -104,7 +91,7 @@ def main():
         x += direction * SPEED * (now - last_time)
         last_time = now
 
-        if (x - end_x) * direction >= 0:   # reached the end: start again
+        if (x - end_x) * direction >= 0:
             x = float(start_x)
 
         root.geometry(f"{width}x{height}+{round(x)}+{y}")
@@ -114,7 +101,7 @@ def main():
         label.config(image=images[index])
         root.after(delays[index], animate, (index + 1) % len(images))
 
-    def keep_alive():            # lets Ctrl+C work in the terminal
+    def keep_alive():
         root.after(200, keep_alive)
 
     move()
